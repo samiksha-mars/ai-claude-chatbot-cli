@@ -93,6 +93,12 @@ class ChatSessionTest(unittest.TestCase):
         self.assertEqual(session.send("bad request"), REFUSAL_MESSAGE)
         self.assertEqual(session.messages, [])
 
+    def test_refusal_message_is_streamed(self):
+        session = ChatSession(FakeClient(([], "refusal")))
+        streamed = []
+        session.send("bad request", on_text=streamed.append)
+        self.assertEqual(streamed, [REFUSAL_MESSAGE])
+
     def test_error_rolls_back_user_message(self):
         session = ChatSession(FakeClient(RuntimeError("boom")))
         with self.assertRaises(RuntimeError):
@@ -132,6 +138,11 @@ class RunLoopTest(unittest.TestCase):
         output = self.run_with_inputs(session, ["hi", "/reset"])
         self.assertIn("Conversation cleared.", output)
         self.assertEqual(session.messages, [])
+
+    def test_refusal_is_printed(self):
+        session = ChatSession(FakeClient(([], "refusal")))
+        output = self.run_with_inputs(session, ["bad request"])
+        self.assertIn(f"claude> {REFUSAL_MESSAGE}\n", output)
 
     def test_api_error_is_reported_and_loop_continues(self):
         session = ChatSession(FakeClient(fake_anthropic.RateLimitError(), (["ok"], "end_turn")))

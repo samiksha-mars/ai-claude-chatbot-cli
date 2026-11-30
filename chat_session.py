@@ -19,7 +19,10 @@ class ChatSession:
         self.messages = []
 
     def send(self, user_text, on_text=lambda text: None):
-        """Send a user message, stream the reply through `on_text`, return the full reply."""
+        """Send a user message, stream the reply through `on_text`, return the full reply.
+
+        If Claude refuses, REFUSAL_MESSAGE is passed to `on_text` and returned instead.
+        """
         self.messages.append({"role": "user", "content": user_text})
         try:
             with self.client.messages.stream(
@@ -39,6 +42,7 @@ class ChatSession:
 
         if final.stop_reason == "refusal":
             self.messages.pop()
+            on_text(REFUSAL_MESSAGE)
             return REFUSAL_MESSAGE
 
         self.messages.append({"role": "assistant", "content": final.content})

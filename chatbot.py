@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from chat_session import DEFAULT_SYSTEM, REFUSAL_MESSAGE, ChatSession
+from chat_session import DEFAULT_SYSTEM, ChatSession
 
 BANNER = "Chatting with Claude. Commands: /reset (new conversation), /quit (exit)."
 
@@ -46,7 +46,7 @@ def run(session, anthropic, input_fn=input, write=sys.stdout.write):
 
         write("claude> ")
         try:
-            reply = session.send(user_text, on_text=write)
+            session.send(user_text, on_text=write)
         except KeyboardInterrupt:
             write("\n[Reply interrupted.]\n")
             continue
@@ -56,8 +56,6 @@ def run(session, anthropic, input_fn=input, write=sys.stdout.write):
                 raise
             write(f"\n[{message}]\n")
             continue
-        if reply == REFUSAL_MESSAGE:
-            write(reply)
         write("\n")
 
 
